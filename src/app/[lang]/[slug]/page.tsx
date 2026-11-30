@@ -11,9 +11,12 @@ import { Security } from "@/components/Security";
 import { TrustFacts } from "@/components/TrustFacts";
 import { ComparisonTable } from "@/components/ComparisonTable";
 import { softwareApplicationJsonLd } from "@/lib/structured-data";
+import { getAllToolPageParams, getToolPageBySlug } from "@/lib/tool-pages";
+import { getToolAlternate } from "@/lib/tools";
+import { ToolPage } from "@/components/tools/ToolPage";
 
 export async function generateStaticParams() {
-  return getAllSeoPages().map(({ lang, slug }) => ({ lang, slug }));
+  return [...getAllToolPageParams(), ...getAllSeoPages().map(({ lang, slug }) => ({ lang, slug }))];
 }
 
 export const dynamicParams = false;
@@ -24,10 +27,36 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
+  const BASE_URL = "https://firmalo.io";
+
+  // Tool pages first (unir-pdf, jpg-a-pdf, …), then SEO landing pages.
+  const toolPage = getToolPageBySlug(lang, slug);
+  if (toolPage) {
+    const alt = getToolAlternate(lang, slug)!;
+    const own = `${BASE_URL}/${lang}/${slug}`;
+    const other = `${BASE_URL}/${alt.lang}/${alt.slug}`;
+    const esUrl = lang === "es" ? own : other;
+    const ptUrl = lang === "pt" ? own : other;
+    return {
+      title: toolPage.content.title,
+      description: toolPage.content.metaDescription,
+      alternates: {
+        canonical: own,
+        languages: { es: esUrl, "pt-BR": ptUrl, "x-default": esUrl },
+      },
+      openGraph: {
+        title: toolPage.content.h1,
+        description: toolPage.content.metaDescription,
+        url: own,
+        siteName: "Firmalo",
+        locale: lang === "pt" ? "pt_BR" : "es_ES",
+        type: "website",
+      },
+    };
+  }
+
   const pageData = getSeoPage(lang, slug);
   if (!pageData) return {};
-
-  const BASE_URL = "https://firmalo.io";
   const alternate = getAlternateSlug(lang, slug);
 
   const languages: Record<string, string> = {
@@ -71,6 +100,10 @@ export default async function SeoPage({
 }) {
   const { lang: rawLang, slug } = await params;
   const lang = rawLang as Locale;
+
+  const toolPage = getToolPageBySlug(lang, slug);
+  if (toolPage) return <ToolPage lang={lang} tool={toolPage.tool} content={toolPage.content} />;
+
   const pageData = getSeoPage(lang, slug);
   if (!pageData) notFound();
 

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n";
+import { PAGE_TOOLS } from "@/lib/tools";
 import { articleUrl, getArticles } from "@/lib/seo-factory";
 
 const BASE_URL = "https://firmalo.io";
@@ -9,6 +10,7 @@ const BASE_URL = "https://firmalo.io";
 // which Google treats as an untrustworthy signal and ignores. Bump SEO_CONTENT_DATE
 // whenever landing-page content is meaningfully updated.
 const SEO_CONTENT_DATE = new Date("2026-06-30"); // trust facts + comparison blocks + llms.txt
+const TOOLS_CONTENT_DATE = new Date("2026-11-29"); // PDF tools wave 1
 const LEGAL_PAGE_DATE = new Date("2026-04-13"); // legal pages rarely change
 
 // SEO pages per locale
@@ -94,6 +96,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: {
           languages: alternates,
         },
+      });
+    }
+  }
+
+  // Free PDF tool pages (es/pt twins with different slugs).
+  for (const tool of PAGE_TOOLS) {
+    const esUrl = `${BASE_URL}/es/${tool.slug!.es}`;
+    const languages = { es: esUrl, "pt-BR": `${BASE_URL}/pt/${tool.slug!.pt}`, "x-default": esUrl };
+    for (const locale of locales) {
+      entries.push({
+        url: `${BASE_URL}/${locale}/${tool.slug![locale]}`,
+        lastModified: TOOLS_CONTENT_DATE,
+        changeFrequency: "monthly",
+        priority: 0.8,
+        alternates: { languages },
       });
     }
   }

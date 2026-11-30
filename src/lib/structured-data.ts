@@ -62,3 +62,22 @@ export function softwareApplicationJsonLd(lang: Locale) {
     featureList: FEATURE_LIST[lang],
   };
 }
+
+/** WebApplication JSON-LD for one PDF tool page (merge, split, compress, JPG → PDF). */
+export function toolApplicationJsonLd(lang: Locale, opts: { name: string; description: string; slug: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["SoftwareApplication", "WebApplication"],
+    name: opts.name,
+    url: `${BASE_URL}/${lang}/${opts.slug}`,
+    description: opts.description,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Web browser (iOS, Android, Windows, macOS, Linux)",
+    browserRequirements: "Requires JavaScript. Runs in any modern web browser.",
+    inLanguage: lang === "pt" ? "pt-BR" : "es",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    featureList: FEATURE_LIST[lang],
+    isPartOf: { "@type": "WebSite", name: "Firmalo", url: BASE_URL },
+  };
+}

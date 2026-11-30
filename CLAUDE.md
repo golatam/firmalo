@@ -16,6 +16,7 @@
 | Day 6: Rate limit + legal pages | ✅ Done |
 | Day 7: QA + launch | ✅ Done |
 | SEO optimization plan (www redirect, watermark content, PT links, GA4 events) | ✅ Done (2026-08-12) — see `docs/TZ-seo-optimization-plan-2026-08-12.md` |
+| PDF tools wave 1: Unir / JPG a PDF / Dividir / Comprimir (100% client-side, ES+PT pages) | ✅ Built on branch `feat/pdf-tools-wave1` (2026-11-29), not merged/deployed |
 | Signing tool: crash fix (same-URL Link mid-session) + signature caching + multi-signature | ✅ Done (2026-08-12) |
 
 ## SEO position data — Topvisor direct, not seo-tracker
@@ -68,6 +69,7 @@ src/
 │   ├── TrustFacts.tsx         # Privacy/security trust block on SEO pages
 │   ├── ToolCtaBlock.tsx       # Inline CTA card, rendered after a given content section
 │   ├── GoogleAnalytics.tsx     # GA4 client component (next/script, strategy=lazyOnload — never appears in curl'd/SSR HTML, only after client hydration)
+│   ├── tools/                 # Browser-only PDF tools: ToolShell (drop zone/rows/result), MergeTool, ImagesToPdfTool, SplitTool, CompressTool, ToolLoader (dynamic ssr:false), ToolPage (server: hero, steps, why, FAQ+JSON-LD, cross-links)
 │   ├── FieldsPanel.tsx        # Panel "Añadir al documento": Firma/Iniciales/Nombre/Fecha/Texto/Sello
 │   ├── FieldModal.tsx         # Dialog for text fields (name/date/text) and stamp upload; all fields become PNGs (lib/field-image.ts) so export stays image-only
 │   ├── ToolsGrid.tsx          # Home tools grid; tools are data in lib/tools.ts (add a tool = one entry)
@@ -83,6 +85,9 @@ src/
 │   ├── pdf-export.ts          # pdf-lib export + download — exportSignedPdf() takes SignatureToPlace[], draws each
 │   ├── rate-limit.ts          # Client-side export rate limiting (localStorage)
 │   ├── signature-storage.ts   # Locally-cached last-used signature (localStorage, no account — see note below)
+│   ├── pdf-ops.ts             # Pure pdf-lib/pdfjs/jszip ops: mergePdfs, imagesToPdf, parsePageRanges/extractPages/splitToZip, compressPdf (pages → JPEG, text layer lost)
+│   ├── tool-pages.ts          # Per-tool ES/PT page content + tool UI strings; getToolPageBySlug() (tool slugs resolved before SEO pages in [lang]/[slug])
+│   ├── tools.ts               # Tool registry (header/grid/footer/sitemap); `slug` per locale, getToolBySlug/getToolAlternate
 │   ├── analytics.ts           # GA4 product events (pdf_upload_started/signature_created/pdf_signed_downloaded), no PII
 │   ├── structured-data.ts     # JSON-LD builders (SoftwareApplication, etc.)
 │   └── seo-pages.ts           # SEO page data (28 pages) — validate with `node scripts/validate-seo-pages.mjs`

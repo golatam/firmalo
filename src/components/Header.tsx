@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionaries";
 import { getSeoPage, getAlternateSlug, getSeoPagesByLang } from "@/lib/seo-pages";
-import { FEATURED_TOOL, TOOL_GROUPS, TOOLS, toolHref, toolsByGroup } from "@/lib/tools";
+import { getToolAlternate, FEATURED_TOOL, TOOL_GROUPS, TOOLS, toolHref, toolsByGroup } from "@/lib/tools";
 import { Chevron, LogoMark, ToolIcon } from "./ToolIcon";
 
 // A Link to the page the user is already on still runs Next's client-side
@@ -120,6 +120,8 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     // never assume the target-language slug is the same string, or the
     // switch links to a 404 (e.g. /es/firmar-pdf-sin-registro has no
     // /pt/firmar-pdf-sin-registro; the real pair is /pt/assinar-pdf-sem-cadastro).
+    const toolAlt = slug ? getToolAlternate(lang, slug) : null;
+    if (toolAlt) return `/${toolAlt.lang}/${toolAlt.slug}`;
     if (slug && getSeoPage(lang, slug)) {
       const alternate = getAlternateSlug(lang, slug);
       return alternate ? `/${alternate.lang}/${alternate.slug}` : `/${targetLang}`;
